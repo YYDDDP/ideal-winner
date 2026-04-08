@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>红木小件库存管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-card .value.profit {
+            color: #22c55e;
+        }
+
+        .stat-card .value.loss {
+            color: #ef4444;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+
+        .left-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .right-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-success {
+            background: #22c55e;
+            color: white;
+        }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .item-card {
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .item-card:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 15px;
+            border: 2px solid #f0f0f0;
+        }
+
+        .item-image-placeholder {
+            width: 80px;
+            height: 80px;
+            border: 2px dashed #e0e0e0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .item-header-content {
+            flex: 1;
+        }
+
+        .item-date {
+            color: #999;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .item-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-category {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .item-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .item-info {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .info-item .label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-item .value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .item-actions button {
+            flex: 1;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .profit {
+            color: #22c55e;
+        }
+
+        .loss {
+            color: #ef4444;
+        }
+
+        .image-preview {
+            width: 100%;
+            height: 150px;
+            border: 2px dashed #e0e0e0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            margin-bottom: 10px;
+            position: relative;
+            background: #fafafa;
+            transition: all 0.3s;
+        }
+
+        .image-preview:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .image-preview .placeholder {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .image-preview .placeholder .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .image-preview .placeholder .text {
+            display: block;
+            margin-top: 5px;
+        }
+
+        .image-preview .placeholder .sub-text {
+            font-size: 12px;
+            color: #ccc;
+            margin-top: 5px;
+        }
+
+        .image-preview .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .image-preview.has-image .remove-btn {
+            display: flex;
+        }
+
+        .image-preview.has-image .placeholder {
+            display: none;
+        }
+
+        .image-preview .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .image-preview .loading-overlay.active {
+            display: flex;
+        }
+
+        .image-preview .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .image-preview .loading-text {
+            margin-top: 10px;
+            color: #667eea;
+            font-size: 13px;
+        }
+
+        .image-error {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .camera-hint {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .item-info {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .detail-modal {
+            max-width: 700px;
+        }
+
+        .detail-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .detail-header h2 {
+            margin-bottom: 10px;
+        }
+
+        .detail-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .detail-info-item .label {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .detail-info-item .value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .transaction-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-item.buy {
+            background: #f0fdf4;
+        }
+
+        .transaction-item.sell {
+            background: #fef2f2;
+        }
+
+        .transaction-left {
+            flex: 1;
+        }
+
+        .transaction-type {
+            font-weight: bold;
+        }
+
+        .transaction-type.buy {
+            color: #22c55e;
+        }
+
+        .transaction-type.sell {
+            color: #ef4444;
+        }
+
+        .transaction-date {
+            color: #666;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .transaction-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .transaction-expenses {
+            font-size: 12px;
+            color: #ef4444;
+            margin-top: 5px;
+        }
+
+        .delete-transaction-btn {
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 12px;
+            transition: color 0.3s;
+        }
+
+        .delete-transaction-btn:hover {
+            color: #ef4444;
+        }
+
+        .edit-expenses-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 12px;
+            transition: color 0.3s;
+        }
+
+        .edit-expenses-btn:hover {
+            color: #5568d3;
+        }
+
+        .sell-image-preview {
+            width: 100%;
+            height: 120px;
+            border: 2px dashed #e0e0e0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            margin-bottom: 10px;
+            position: relative;
+            background: #fafafa;
+            transition: all 0.3s;
+        }
+
+        .sell-image-preview:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .sell-image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .sell-image-preview .placeholder {
+            color: #999;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .sell-image-preview .placeholder .icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .sell-image-preview .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sell-image-preview.has-image .remove-btn {
+            display: flex;
+        }
+
+        .sell-image-preview.has-image .placeholder {
+            display: none;
+        }
+
+        .transaction-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 5px;
+        }
+
+        .data-sync-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .data-sync-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .data-sync-buttons .btn {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .sync-info {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f0f9ff;
+            border-radius: 8px;
+            color: #0369a1;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .data-sync-buttons {
+                flex-direction: column;
+            }
+
+            .data-sync-buttons .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🪵 红木小件库存管理系统</h1>
+            <p class="subtitle">实时追踪库存、买入卖出和财务状况</p>
+        </header>
+
+        <!-- 数据同步区域 -->
+        <div class="data-sync-section">
+            <h2 style="font-size: 18px; margin-bottom: 15px; color: #333;">📱 手机电脑数据互通</h2>
+            <div class="data-sync-buttons">
+                <button class="btn btn-primary" onclick="exportData()">📤 导出数据</button>
+                <button class="btn btn-success" onclick="document.getElementById('importFile').click()">📥 导入数据</button>
+                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+            </div>
+            <div class="sync-info">
+                💡 <strong>使用说明：</strong><br>
+                1. 点击"导出数据"保存数据文件<br>
+                2. 通过微信/QQ发送数据文件到另一设备<br>
+                3. 在另一设备点击"导入数据"选择文件<br>
+                4. 支持手机和电脑之间互相同步数据
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>💰 总投资</h3>
+                <div class="value" id="totalInvestment">¥0.00</div>
+            </div>
+            <div class="stat-card">
+                <h3>💵 总收入</h3>
+                <div class="value" id="totalRevenue">¥0.00</div>
+            </div>
+            <div class="stat-card">
+                <h3>💸 总费用</h3>
+                <div class="value" id="totalExpenses">¥0.00</div>
+            </div>
+            <div class="stat-card">
+                <h3>📊 总盈亏</h3>
+                <div class="value" id="totalProfitLoss">¥0.00</div>
+            </div>
+            <div class="stat-card">
+                <h3>📦 库存数量</h3>
+                <div class="value" id="inventoryCount">0 件</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <h2 class="panel-title">添加新商品</h2>
+                <form id="addForm">
+                    <div class="form-group">
+                        <label>商品名称 *</label>
+                        <input type="text" id="itemName" placeholder="例如：红木笔筒" required>
+                    </div>
+                    <div class="form-group">
+                        <label>商品类别</label>
+                        <input type="text" id="itemCategory" placeholder="例如：文房四宝">
+                    </div>
+                    <div class="form-group">
+                        <label>买入单价 (元) *</label>
+                        <input type="number" step="0.01" id="itemPrice" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>买入数量 *</label>
+                        <input type="number" id="itemQuantity" placeholder="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>单条出售价格 (元)</label>
+                        <input type="number" step="0.01" id="itemSellPrice" placeholder="可选">
+                    </div>
+                    <div class="form-group">
+                        <label>商品图片</label>
+                        <div class="image-preview" id="imagePreviewContainer" onclick="document.getElementById('itemImage').click()">
+                            <div class="placeholder" id="imagePlaceholder">
+                                <span class="icon">📷</span>
+                                <span class="text">点击上传图片</span>
+                                <span class="sub-text">支持 iPhone 拍照和相册</span>
+                            </div>
+                            <img id="imagePreview" style="display: none;">
+                            <button type="button" class="remove-btn" onclick="event.stopPropagation(); removeItemImage();">×</button>
+                            <div class="loading-overlay" id="imageLoading">
+                                <div class="loading-spinner"></div>
+                                <span class="loading-text">处理中...</span>
+                            </div>
+                        </div>
+                        <input type="file" id="itemImage" accept="image/*" style="display: none;" onchange="previewImage(event)">
+                        <p class="camera-hint">💡 iPhone 用户可直接拍照或从相册选择</p>
+                    </div>
+                    <button type="submit" class="btn btn-primary">添加商品</button>
+                </form>
+            </div>
+
+            <div class="right-panel">
+                <h2 class="panel-title">商品列表</h2>
+                <div id="itemList" class="item-list">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                        <p>暂无商品</p>
+                        <p style="font-size: 14px; margin-top: 10px;">请在左侧添加第一个商品</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 交易模态框 -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>交易记录</h2>
+                <button class="close-btn" onclick="closeTransactionModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>商品名称</label>
+                    <input type="text" id="transactionItemName" readonly>
+                </div>
+                <div class="form-group">
+                    <label>交易类型</label>
+                    <select id="transactionType">
+                        <option value="sell">卖出</option>
+                        <option value="buy">补货</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>交易日期</label>
+                    <input type="datetime-local" id="transactionDate" required>
+                </div>
+                <div class="form-group">
+                    <label>数量</label>
+                    <input type="number" id="transactionQuantity" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label>单价 (元)</label>
+                    <input type="number" step="0.01" id="transactionPrice" required>
+                </div>
+                <div class="form-group" id="expensesGroup" style="display: none;">
+                    <label>额外费用 (元)</label>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <input type="number" step="0.01" id="postageFee" placeholder="邮寄费" style="flex: 1;">
+                        <input type="number" step="0.01" id="repairFee" placeholder="修理费" style="flex: 1;">
+                        <input type="number" step="0.01" id="otherFee" placeholder="其他费用" style="flex: 1;">
+                    </div>
+                    <small style="color: #666; font-size: 12px;">邮寄费、修理费等额外成本</small>
+                </div>
+                <div class="form-group" id="sellImageGroup" style="display: none;">
+                    <label>商品照片</label>
+                    <div class="sell-image-preview" id="sellImagePreviewContainer" onclick="document.getElementById('sellImageInput').click()">
+                        <div class="placeholder" id="sellImagePlaceholder">
+                            <span class="icon">📷</span>
+                            <span>点击上传商品照片</span>
+                        </div>
+                        <img id="sellImagePreview" style="display: none;">
+                        <button type="button" class="remove-btn" onclick="event.stopPropagation(); removeSellImage();">×</button>
+                    </div>
+                    <input type="file" id="sellImageInput" accept="image/*" style="display: none;" onchange="previewSellImage(event)">
+                    <small style="color: #666; font-size: 12px;">可选：上传实际卖出商品的照片</small>
+                </div>
+                <div class="form-group">
+                    <label>总金额</label>
+                    <input type="text" id="transactionTotal" readonly>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeTransactionModal()">取消</button>
+                <button class="btn btn-success" onclick="submitTransaction()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 商品详情模态框 -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content detail-modal">
+            <div class="modal-header">
+                <h2>商品详情</h2>
+                <button class="close-btn" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="detailHeader" class="detail-header">
+                    <h2 id="detailTitle">商品名称</h2>
+                    <p id="detailCategory">类别</p>
+                </div>
+                <div class="detail-info">
+                    <div class="detail-info-item">
+                        <div class="label">库存</div>
+                        <div class="value" id="detailInventory">0 件</div>
+                    </div>
+                    <div class="detail-info-item">
+                        <div class="label">平均买入价</div>
+                        <div class="value" id="detailAvgPrice">¥0.00</div>
+                    </div>
+                    <div class="detail-info-item">
+                        <div class="label">总投资</div>
+                        <div class="value" id="detailInvestment">¥0.00</div>
+                    </div>
+                    <div class="detail-info-item">
+                        <div class="label">总收入</div>
+                        <div class="value" id="detailRevenue">¥0.00</div>
+                    </div>
+                    <div class="detail-info-item">
+                        <div class="label">盈亏</div>
+                        <div class="value" id="detailProfit">¥0.00</div>
+                    </div>
+                    <div class="detail-info-item">
+                        <div class="label">出售价格</div>
+                        <div class="value">
+                            <input type="number" step="0.01" id="detailSellPrice" style="width: 80px; padding: 5px;">
+                        </div>
+                    </div>
+                </div>
+                <h3 style="margin-bottom: 15px; color: #333;">交易记录</h3>
+                <div id="detailTransactions" class="transaction-list">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDetailModal()">关闭</button>
+                <button class="btn btn-danger" onclick="deleteItem()">删除商品</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 修改费用模态框 -->
+    <div id="editExpensesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>修改交易费用</h2>
+                <button class="close-btn" onclick="closeEditExpensesModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>交易信息</label>
+                    <input type="text" id="editTransactionInfo" readonly>
+                </div>
+                <div class="form-group">
+                    <label>邮寄费 (元)</label>
+                    <input type="number" step="0.01" id="editPostageFee" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>修理费 (元)</label>
+                    <input type="number" step="0.01" id="editRepairFee" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>其他费用 (元)</label>
+                    <input type="number" step="0.01" id="editOtherFee" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>总费用</label>
+                    <input type="text" id="editTotalExpenses" readonly>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditExpensesModal()">取消</button>
+                <button class="btn btn-success" onclick="saveExpenses()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
